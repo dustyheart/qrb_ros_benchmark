@@ -1,0 +1,67 @@
+name: Combined non-QNN source validation
+on:
+  push:
+    branches: [validate/lyrical-dependency]
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-26.04-arm
+    container: ros:lyrical
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          path: ws/src/qrb_ros_benchmark
+      - name: Prepare dependency workspace
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common git curl python3-rosdep ros-lyrical-composition-interfaces
+          sudo add-apt-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
+          sudo apt-get update
+          cd ws/src
+          git clone --branch fix/lyrical-compatibility https://github.com/dustyheart/ros2_benchmark.git
+          git clone --branch fix/lyrical-lint https://github.com/dustyheart/lib_mem_dmabuf.git
+          for repo in qrb_ros_transport dmabuf_transport qrb_ros_interfaces; do
+            git clone --branch main "https://github.com/qualcomm-qrb-ros/$repo.git"
+          done
+          for repo in */; do printf '%s ' "$repo"; git -C "$repo" rev-parse HEAD; done | tee ../source-revisions.txt
+          cd ..
+          curl -fsSL https://raw.githubusercontent.com/qualcomm-qrb-ros/qrb_ros_distro/main/qrb-ros-dep/qcom-distribution.yaml -o qcom-distribution.yaml
+          printf 'yaml file://%s/qcom-distribution.yaml\n' "$PWD" | sudo tee /etc/ros/rosdep/sources.list.d/30-qcom.list
+          rosdep update
+          rosdep install -y --rosdistro lyrical --from-paths src --ignore-src
+      - name: Build source workspace
+        shell: bash
+        run: |
+          # shellcheck source=/dev/null
+          source /opt/ros/lyrical/setup.bash
+          cd ws
+          colcon build --packages-up-to qrb_ros_benchmark
+      - name: Check synthetic playback and monitoring
+        shell: bash
+        env:
+          ROS_DOMAIN_ID: '97'
+          ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+        run: |
+          cd ws
+          # shellcheck source=/dev/null
+          source install/setup.bash
+          python3 src/qrb_ros_benchmark/scripts/benchmark_smoke_test.py
+      - name: Run upstream benchmark regression tests
+        shell: bash
+        run: |
+          cd ws
+          # shellcheck source=/dev/null
+          source install/setup.bash
+          colcon test --packages-select ros2_benchmark ros2_benchmark_interfaces --return-code-on-test-failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-source-validation
+          path: |
+            ws/source-revisions.txt
+            ws/functional-results
+            ws/log
+            ws/build/**/test_results

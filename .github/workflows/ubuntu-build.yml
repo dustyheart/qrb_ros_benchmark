@@ -16,7 +16,7 @@ jobs:
       dependencies: >-
         dustyheart/ros2_benchmark
         qualcomm-qrb-ros/qrb_ros_transport
-        qualcomm-qrb-ros/lib_mem_dmabuf
+        dustyheart/lib_mem_dmabuf
         qualcomm-qrb-ros/dmabuf_transport
         qualcomm-qrb-ros/qrb_ros_interfaces
       env_setup_commands: |
