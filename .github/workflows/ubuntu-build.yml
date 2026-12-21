@@ -15,7 +15,7 @@ jobs:
       ros-distro: lyrical
       dependencies: >-
         dustyheart/ros2_benchmark
-        qualcomm-qrb-ros/qrb_ros_transport
+        dustyheart/qrb_ros_transport
         dustyheart/lib_mem_dmabuf
         qualcomm-qrb-ros/dmabuf_transport
         qualcomm-qrb-ros/qrb_ros_interfaces

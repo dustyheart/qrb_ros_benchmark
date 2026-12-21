@@ -24,7 +24,8 @@ jobs:
           cd ws/src
           git clone --branch fix/lyrical-compatibility https://github.com/dustyheart/ros2_benchmark.git
           git clone --branch fix/lyrical-lint https://github.com/dustyheart/lib_mem_dmabuf.git
-          for repo in qrb_ros_transport dmabuf_transport qrb_ros_interfaces; do
+          git clone --branch fix/lyrical-tests https://github.com/dustyheart/qrb_ros_transport.git
+          for repo in dmabuf_transport qrb_ros_interfaces; do
             git clone --branch main "https://github.com/qualcomm-qrb-ros/$repo.git"
           done
           for repo in */; do printf '%s ' "$repo"; git -C "$repo" rev-parse HEAD; done | tee ../source-revisions.txt
@@ -56,7 +57,7 @@ jobs:
           cd ws
           # shellcheck source=/dev/null
           source install/setup.bash
-          colcon test --packages-select ros2_benchmark ros2_benchmark_interfaces --return-code-on-test-failure
+          colcon test --packages-select ros2_benchmark ros2_benchmark_interfaces qrb_ros_transport_imu_type qrb_ros_transport_image_type qrb_ros_transport_point_cloud2_type --return-code-on-test-failure
       - uses: actions/upload-artifact@v4
         if: always()
         with:
