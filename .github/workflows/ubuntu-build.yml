@@ -42,7 +42,7 @@ jobs:
           sudo apt-get update
           mapfile -t packages < <(find build-results -name '*.deb' ! -name '*dbgsym*')
           test "${#packages[@]}" -gt 0
-          for i in "${!packages[@]}"; do packages[$i]="$PWD/${packages[$i]}"; done
+          for i in "${!packages[@]}"; do packages[i]="$PWD/${packages[i]}"; done
           sudo apt-get install -y "${packages[@]}" ros-lyrical-rclpy ros-lyrical-composition-interfaces
       - name: Verify non-QNN playback and monitoring
         shell: bash
@@ -50,6 +50,7 @@ jobs:
           ROS_DOMAIN_ID: '97'
           ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
         run: |
+          # shellcheck source=/dev/null
           source /opt/ros/lyrical/setup.bash
           python3 scripts/benchmark_smoke_test.py
       - uses: actions/upload-artifact@v4
