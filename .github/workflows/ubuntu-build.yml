@@ -22,6 +22,8 @@ jobs:
       env_setup_commands: |
         sudo add-apt-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
         sudo apt-get update
+        sudo apt-get install -y git-lfs
+        git lfs install
 
   smoke-test:
     needs: ros-build

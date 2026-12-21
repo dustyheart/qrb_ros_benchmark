@@ -209,12 +209,13 @@ Install build tools and Qualcomm dependencies (the QIRP PPA has no Resolute inde
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git curl software-properties-common python3-colcon-common-extensions python3-rosdep
+sudo apt-get install -y git git-lfs curl software-properties-common python3-colcon-common-extensions python3-rosdep
 sudo add-apt-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
 sudo apt-get update
 source /opt/ros/lyrical/setup.bash
 mkdir -p ~/ros-ws/src
 cd ~/ros-ws/src
+git lfs install
 for repo in ros2_benchmark qrb_ros_transport lib_mem_dmabuf dmabuf_transport qrb_ros_benchmark qrb_ros_interfaces; do
   git clone --branch main https://github.com/qualcomm-qrb-ros/${repo}.git
 done
