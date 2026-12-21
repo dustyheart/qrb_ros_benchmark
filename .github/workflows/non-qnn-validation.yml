@@ -17,9 +17,10 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y software-properties-common git curl python3-rosdep ros-lyrical-composition-interfaces
+          sudo apt-get install -y software-properties-common git git-lfs curl python3-rosdep ros-lyrical-composition-interfaces
           sudo add-apt-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
           sudo apt-get update
+          git lfs install
           cd ws/src
           git clone --branch fix/lyrical-compatibility https://github.com/dustyheart/ros2_benchmark.git
           git clone --branch fix/lyrical-lint https://github.com/dustyheart/lib_mem_dmabuf.git
