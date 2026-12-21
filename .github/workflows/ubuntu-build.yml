@@ -17,7 +17,7 @@ jobs:
         dustyheart/ros2_benchmark
         dustyheart/qrb_ros_transport
         dustyheart/lib_mem_dmabuf
-        qualcomm-qrb-ros/dmabuf_transport
+        dustyheart/dmabuf_transport
         qualcomm-qrb-ros/qrb_ros_interfaces
       env_setup_commands: |
         sudo add-apt-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
